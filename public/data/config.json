@@ -1,0 +1,119 @@
+{
+  "asOf": "2025-12-31",
+  "simulated": true,
+  "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
+  "source": {
+    "type": "script",
+    "script": "scripts/build-core-data.mjs",
+    "note": "Values marked * are assumptions; the rest come from the SOW or the dictionary."
+  },
+  "fiscalYear": {
+    "startMonth": 4,
+    "endMonth": 3,
+    "label": "April-March",
+    "fiscalYearOfDate": "FY<yyyy+1> for dates from April yyyy to March yyyy+1"
+  },
+  "scope": {
+    "plants": [
+      "HZL_DEMO_01",
+      "HZL_DEMO_02"
+    ],
+    "allPlants": "sum of plants",
+    "materialTypes": [
+      "ZSPR",
+      "ZSPN"
+    ]
+  },
+  "thresholds": {
+    "movementClassIdleDays": {
+      "active": {
+        "min": 0,
+        "max": 90
+      },
+      "slowMoving": {
+        "min": 91,
+        "max": 180
+      },
+      "nonMoving": {
+        "min": 181,
+        "max": 365
+      },
+      "obsolete": {
+        "min": 366
+      },
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "overstockFactorOfMaxStock": {
+      "value": 1.5,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "highHoldingDaysOnHand": {
+      "value": 180,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "understock": {
+      "rule": "available < safety stock",
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "criticalShortage": {
+      "rule": "VITAL or insurance spare below safety stock",
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "serviceLevelPct": {
+      "DESIRABLE": {
+        "value": 90,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "ESSENTIAL": {
+        "value": 95,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "VITAL": {
+        "value": 99,
+        "status": "* (assumed, HZL to confirm)"
+      }
+    },
+    "holdingCostPctPerYear": {
+      "value": 8,
+      "status": "SOW"
+    },
+    "accuracyTargetPct": {
+      "value": 90,
+      "status": "SOW"
+    },
+    "reductionTargetPct": {
+      "value": 10,
+      "status": "SOW"
+    },
+    "autoAdjustThresholdPct": {
+      "value": 20,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "duplicateThreshold": {
+      "value": 0.85,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "prMatchWindow": {
+      "days": 15,
+      "qtyPct": 20,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "ropReviewTolerancePct": {
+      "value": 10,
+      "status": "* (assumed, HZL to confirm)"
+    },
+    "mrpEligibleMonthsOf12": {
+      "value": 9,
+      "status": "* (assumed, HZL to confirm)"
+    }
+  },
+  "unitsOfMeasure": {
+    "rule": "Quantities are reported in the material's base unit and never summed across units; INR values may be summed.",
+    "units": [
+      "EA",
+      "L",
+      "SET"
+    ]
+  },
+  "disclaimer": "Simulated POC figure. Not actual Vedanta or Hindustan Zinc performance and not a claim of realised savings."
+}
