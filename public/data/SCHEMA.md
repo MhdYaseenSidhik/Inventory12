@@ -46,5 +46,28 @@ One row per source recommendation (58), real plants only, joined to the material
 `{from, to, uom: null, uomNote, uomByMaterial: {materialId: uom}, simulated, label, source, note, rows: [{date, plantId, materialId, netConsumption}]}`.
 Dense daily spine: every day 2022-01-01 to 2025-12-31 (1,461) x 100 plant-material series = 146,100 rows, days without movements 0. Net consumption = 261 minus 262 in the material's base unit; `uom` is null because EA, L and SET are mixed (look up `uomByMaterial`). Reconciled with the sparse sync asset: 106,531 rows matched, total 40,357,781 on both sides. Compact JSON, 13.5 MB (under the 15 MB limit); not reduced to plant-day rows.
 
+## Slice 3 files (lead_times, pipeline, storage_locations)
+
+All carry `simulated: true`, `label` and `source: {integrationId, syncId, assetId, sql}`; the SQL is also in `scripts/sql/`. Built by `scripts/build-t1c-data.mjs` from the downloaded sync assets (fresh syncs of this run). Days are calendar days; quantities are in the material's base unit (`uom`) and never summed across units.
+
+### lead_times.json
+`{asOf, simulated, label, source, note, definitions, overall, rows, byMaterial, bySupplier, poLines}`.
+Every statistics object has: `receivedLines, leadTimeDaysMean, leadTimeDaysSd, leadTimeDaysMedian, leadTimeDaysP90, leadTimeDaysMin, leadTimeDaysMax, delayVsPromisedDaysMean, delayVsPromisedDaysSd, lateLines, lateShare, poLines, linesWithoutGr`. `leadTimeDays*` is PO-to-GR (first goods-receipt posting date minus PO date); `delayVsPromisedDays*` is first goods-receipt date minus the promised delivery date (positive = late). `Sd` is the sample standard deviation, `null` with fewer than 2 received lines. Open orders without a goods receipt count in `poLines` and `linesWithoutGr` only.
+- `rows` (847): material x plant x supplier: `{materialId, plantId, supplierId, supplierName, materialType, materialGroup, criticality, uom, standardLeadTimeDays, <statistics>}`.
+- `byMaterial` (50): per material across plants and suppliers (`suppliers` = distinct suppliers): `{materialId, materialType, materialGroup, criticality, uom, suppliers, <statistics>}`. This is the material lead time for reorder planning (mean and spread); `standardLeadTimeDays` on `rows` and `bySupplier` is the supplier's contractual lead time, the fallback where a material has no receipts.
+- `bySupplier` (48): `{supplierId, supplierName, standardLeadTimeDays, materials, <statistics>}`.
+- `poLines` (2,232): one row per PO line: `{poNumber, poItem, prNumber, materialId, plantId, materialType, materialGroup, criticality, uom, supplierId, supplierName, standardLeadTimeDays, poDate, promisedDate, firstGrDate, lastGrDate, poStatus, expedited, orderedQty, receivedQty, rejectedQty, grLines, poToGrDays, promisedLeadDays, delayVsPromisedDays}` (`poToGrDays` and `delayVsPromisedDays` are `null` without a goods receipt). The three groupings each add up to these 2,232 lines (checked by the build script).
+`manifest.json` counts `rows` (847).
+
+### pipeline.json
+`{asOf, simulated, label, source, note, totals, rows}`. Open requisitions and purchase orders at the as-of date, real plants only. `rows` (79: 58 PO + 21 PR): `{recordType: "PO" | "PR", docNumber, docItem, prNumber, prItem, materialId, plantId, materialType, materialGroup, criticality, uom, status, supplierId, supplierName, docDate, promisedDate, requiredDate, dueDate, dueDateBasis, prType, priority, shutdownId, orderedQty, receivedQty, openQty, unitPriceInr, priceBasis, openValueInr, standardLeadTimeDays, daysToDue, overdue}`.
+- `PO`: status OPEN, OPEN_DELAYED or PARTIALLY_RECEIVED; `promisedDate` is the supplier's promise; `orderedQty` is the approved requisition quantity, `openQty = orderedQty - receivedQty` (min 0); valued at the PO unit price.
+- `PR`: status OPEN (raised, awaiting approval and order): quantity is *on request*, never added to open PO quantity; `promisedDate` is `null`, `dueDate` is the PR required date (`dueDateBasis` says so); valued at the material unit cost (`priceBasis`).
+- `shutdownId` is the direct shutdown link, else the inferred one; `prType` is the requisition type (ZSDN = shutdown-driven, ZMNT = maintenance, ZSTD/ZSPR = standard/spares).
+- `totals`: `{plantId, recordType, uom, lines, openQty, openValueInr, overdueLines}` per real plant and `ALL_PLANTS` (sum of plants), split by record type and uom.
+
+### storage_locations.json
+`{asOf, simulated, label, source, note, totals, rows}`. `rows` (100, one per material x plant that holds stock in one location): `{materialId, plantId, materialType, materialGroup, criticality, uom, storageLocationId, storageLocationCode, locationDescription, criticalStore, active, availableQty, valueInr, locationStatus}`. `locationStatus` is `"available"`, or `"not available"` (location, quantity and value `null`) where the source has no storage location for a material x plant; the build script adds such a row for every material x plant in `materials.json` that is missing, and the current run needed none. `totals`: per plant and `ALL_PLANTS`, by location code and uom. Quantities per plant and uom reconcile with `materials.json` (also the `storageLocations` split there).
+
 ## Contract files still to come (later T1 slices; contract unchanged)
-The Module A drill-down files: lead times, pipeline of open PRs and POs, shutdown events 2022-2026 with PR type, maintenance and project requirements, seasonality, ROP history, budgets, HZL initiatives, criticality and insurance flags, obsolete-since dates, storage location (already on `materials.json`).
+The remaining Module A drill-down files: shutdown events 2022-2026 with PR type, maintenance and project requirements, seasonality, ROP history, budgets, HZL initiatives, criticality and insurance flags (already on `materials.json` and `dims.json`), obsolete-since dates (already on `materials.json`).
