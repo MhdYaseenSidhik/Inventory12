@@ -30,6 +30,24 @@ if (m) {
   }
 }
 
+// v5 completeness: every data file on disk is in the manifest, labelled simulated, with a source sync or script
+if (m) {
+  const listed = new Set((m.files || []).map((f) => f.name));
+  for (const f of Object.keys(parsed).filter((n) => n !== "manifest.json")) if (!listed.has(f)) problems.push(`${f}: on disk but not in manifest.json`);
+  if (!listed.has("SCHEMA.md") || !existsSync(join(dir, "SCHEMA.md"))) problems.push("SCHEMA.md missing from disk or manifest");
+  for (const e of m.files || []) {
+    if (e.simulated !== true || !/^Simulated/.test(e.label || "")) problems.push(`${e.name}: manifest entry is not labelled simulated`);
+    const s = e.source || {};
+    if (!(s.script || (s.syncId && s.assetId && s.sql))) problems.push(`${e.name}: manifest entry has no sync or script source`);
+  }
+  if (m.schemaVersion !== 5) problems.push("manifest schemaVersion is not 5");
+}
+// no source-system names anywhere in the published files
+const banned = /\b(SAP|HANA|ERP)\b/;
+for (const f of readdirSync(dir).filter((n) => n.endsWith(".json") || n.endsWith(".md"))) {
+  if (banned.test(readFileSync(join(dir, f), "utf8"))) problems.push(`${f}: names a source system`);
+}
+
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);

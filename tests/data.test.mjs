@@ -86,3 +86,37 @@ test("slice 4 files carry the simulated label and a source, and reconcile", () =
     assert.ok(d.rows.every((r) => r.changeDate <= "2025-12-31"));
   }
 });
+
+test("slice 5 files and the final manifest", () => {
+  const rd = (n) => JSON.parse(readFileSync(join(dir, n), "utf8"));
+  for (const n of ["budgets.json", "hzl_initiatives.json", "material_flags.json"]) {
+    const d = rd(n);
+    assert.equal(d.simulated, true, n);
+    assert.match(d.label, /^Simulated/, n);
+    assert.ok(d.source && d.source.syncId && d.source.assetId && d.source.sql, n);
+  }
+  const b = rd("budgets.json");
+  assert.equal(b.rows.length, 1112);
+  assert.ok(b.rows.every((r) => r.plantId === "HZL_DEMO_01" || r.plantId === "HZL_DEMO_02"));
+  for (const t of b.totalsByMonth.filter((x) => x.plantId === "ALL_PLANTS")) {
+    const s = b.totalsByMonth.filter((x) => x.plantId !== "ALL_PLANTS" && x.month === t.month).reduce((z, x) => z + x.actualConsumptionInr, 0);
+    assert.ok(Math.abs(s - t.actualConsumptionInr) < 1, t.month);
+  }
+  assert.equal(rd("hzl_initiatives.json").rows.length, 6);
+  const f = rd("material_flags.json");
+  assert.equal(f.rows.length, 55);
+  assert.ok(f.rows.every((r) => r.obsoleteSinceDate === null || /^\d{4}-\d{2}-\d{2}$/.test(r.obsoleteSinceDate)));
+  const nodate = f.rows.filter((r) => r.obsoleteStatus === "obsolete, date not recorded");
+  assert.ok(nodate.every((r) => r.obsoleteSinceDate === null));
+  const mats = rd("materials.json").rows;
+  for (const r of mats) {
+    const x = f.rows.find((y) => y.materialId === r.materialId);
+    assert.equal(x.criticality, r.criticality);
+    assert.equal(x.insuranceSpare, r.insuranceSpare);
+    assert.equal(x.obsoleteSinceDate, r.obsoleteSinceDate ?? null);
+  }
+  const m = rd("manifest.json");
+  assert.equal(m.files.length, 20);
+  assert.equal(m.forecast, null);
+  assert.ok(m.files.every((e) => e.simulated === true));
+});
