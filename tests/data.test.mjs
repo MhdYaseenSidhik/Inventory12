@@ -47,3 +47,42 @@ test("slice 3 files carry the simulated label and a source, and reconcile", () =
     assert.ok(d.rows.every((r) => r.locationStatus === "available" || (r.locationStatus === "not available" && r.storageLocationId === null)));
   }
 });
+
+test("slice 4 files carry the simulated label and a source, and reconcile", () => {
+  const rd = (n) => JSON.parse(readFileSync(join(dir, n), "utf8"));
+  const names = ["shutdown_events.json", "maintenance_requirements.json", "project_requirements.json", "seasonality.json", "rop_history.json"];
+  for (const n of names) {
+    if (!existsSync(join(dir, n))) continue;
+    const d = rd(n);
+    assert.equal(d.simulated, true, n);
+    assert.match(d.label, /^Simulated/, n);
+    assert.ok(d.source && d.source.syncId && d.source.assetId && d.source.sql, n);
+    assert.ok(d.rows.every((r) => r.plantId === "HZL_DEMO_01" || r.plantId === "HZL_DEMO_02"), `${n}: real plants only`);
+  }
+  if (existsSync(join(dir, "shutdown_events.json"))) {
+    const d = rd("shutdown_events.json");
+    assert.deepEqual([...new Set(d.rows.map((r) => r.year))].sort(), [2022, 2023, 2024, 2025, 2026]);
+    assert.ok(d.rows.every((r) => r.shutdownPrType === "ZSDN"));
+    assert.ok(d.rows.every((r) => r.linkedPrCount === Object.values(r.linkedPrByType).reduce((a, b) => a + b, 0)));
+    assert.equal(d.rows.reduce((s, r) => s + r.scheduleLines, 0), d.schedule.length);
+  }
+  if (existsSync(join(dir, "seasonality.json"))) {
+    const d = rd("seasonality.json");
+    assert.equal(d.rows.length, 1440);
+    assert.equal(d.fyProfile.length, 288);
+    assert.ok(d.fyProfile.every((r) => r.fyMonthNo >= 1 && r.fyMonthNo <= 12));
+    assert.equal(d.rows.find((r) => r.month === "2023-04").fyMonthNo, 1);
+    assert.equal(d.rows.find((r) => r.month === "2023-03").fiscalYear, "FY2023");
+  }
+  if (existsSync(join(dir, "maintenance_requirements.json"))) {
+    const d = rd("maintenance_requirements.json");
+    const units = (rows) => rows.reduce((o, r) => ((o[r.uom] = (o[r.uom] || 0) + r.requiredQty), o), {});
+    const all = {};
+    for (const t of d.totalsByMonth.filter((x) => x.plantId === "ALL_PLANTS")) all[t.uom] = (all[t.uom] || 0) + t.qty;
+    for (const [u, q] of Object.entries(units(d.rows))) assert.ok(Math.abs(q - all[u]) < 0.5, u);
+  }
+  if (existsSync(join(dir, "rop_history.json"))) {
+    const d = rd("rop_history.json");
+    assert.ok(d.rows.every((r) => r.changeDate <= "2025-12-31"));
+  }
+});
