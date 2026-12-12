@@ -145,3 +145,13 @@ The 2026 forecast (2026-01..2026-12) of future months, from the full history to 
 
 ## Not in this ticket
 The insight and scoring files (inventory_projection, stock_status, movement_risk, pr_recommendations, rop_review, alerts, duplicates, savings, budget_vs_actual, kpi_scorecard, variable_pay, poc_validation, label_scores) belong to T2-T7. `test_case_labels` is not read in T1.
+
+## T2-FIX additions (additive, schemaVersion stays 5)
+
+Built by `scripts/t2-holdout.mjs` and `scripts/t2-forecast.mjs`; every figure is simulated.
+- `forecast_holdout.json` `accuracy.errorDrivers`: `[{seriesId, uom, demandClass, method, actual, predicted, absError, absErrorAfterAdjustment, shareOfTotalError}]`, the 12 series with the largest absolute error on Oct-Dec 2025 (before the adjustment), largest first.
+- `forecast_holdout.json` `accuracy.accuracyExcludingTopErrorSeries`: `{excludedSeries: [seriesId], accuracy}`, indicative only; the published accuracy excludes nothing.
+- `forecast_holdout.json` `accuracy.classCheck`: `[{materialId, plantId, uom, "2024-12": {demandClass, reason}, "2025-09": {...}, "2025-12": {...}, last6}]`, the class of HZL1000305 and HZL1000258 in both plants at each cutoff (phase-out check, thresholds assumed*, HZL to confirm).
+- `forecast_holdout.json` `champions[].wape` has six keys: `cf`, `seasonal_growth`, `run_rate`, `sba`, `naive`, `ma3`; `null` when the WAPE is undefined (no consumption in Jan-Sep 2025). The `dead` class has method `zero`.
+- `forecast_adjustment.json` `accuracy.byUom`, `byClassUom`, `byPlantMonth`: the before and after accuracy per unit, class and unit, and plant and month (`ALL_PLANTS` included).
+- `manifest.json` `forecast.freshSyncs`: `{training, projectRequirements, pipeline, materials}` each `{syncId, assetId, name, rows}`, the Neon syncs of the T2-FIX run. `forecast.qualityGates` adds `phaseOutClasses`, `championSelection` and `errorDrivers` (each `{met, status, detail}`).
