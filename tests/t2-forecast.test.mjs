@@ -1,5 +1,5 @@
 // T2 step 4 acceptance: 2026 forecast (3/6/12-month totals), requirement forecast, manifest quality gates (simulated data).
-import test from "node:test";
+import { test } from "./_runner.mjs";
 import assert from "node:assert/strict";
 import { rd, PLANTS, ALL } from "./_helpers.mjs";
 

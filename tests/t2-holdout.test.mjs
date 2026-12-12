@@ -1,5 +1,5 @@
 // T2 step 3 acceptance: Oct-Dec 2025 holdout, auto-adjustment and intervals (simulated data).
-import test from "node:test";
+import { test } from "./_runner.mjs";
 import assert from "node:assert/strict";
 import { rd, PLANTS, ALL } from "./_helpers.mjs";
 
