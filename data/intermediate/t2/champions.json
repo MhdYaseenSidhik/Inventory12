@@ -171,6 +171,45 @@
         "L",
         "SET"
       ]
+    },
+    {
+      "demandClass": "dead",
+      "series": 4,
+      "rows": 24,
+      "cfRows": 0,
+      "champion": "zero",
+      "lowestScorer": null,
+      "rule": "dead series are forecast 0 plus planned needs (SOW B step 11); the six candidates are scored for the record",
+      "actualTotal": 0,
+      "wape": {
+        "cf": null,
+        "seasonal_growth": null,
+        "run_rate": null,
+        "sba": null,
+        "naive": null,
+        "ma3": null
+      },
+      "absError": {
+        "cf": 0,
+        "seasonal_growth": 157282.1,
+        "run_rate": 0,
+        "sba": 229150.54,
+        "naive": 0,
+        "ma3": 0
+      },
+      "zeroAbsError": 0,
+      "wapeOnCfRows": {
+        "cf": null,
+        "seasonal_growth": null,
+        "run_rate": null,
+        "sba": null,
+        "naive": null,
+        "ma3": null
+      },
+      "byUom": {},
+      "uomMix": [
+        "EA"
+      ]
     }
   ],
   "cfEvalColumns": {

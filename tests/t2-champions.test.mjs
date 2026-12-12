@@ -70,11 +70,18 @@ test("S-8: the champion is the lowest scorer among the candidates of the class (
   for (const t of table) {
     assert.deepEqual(Object.keys(t.wape).sort(), [...METHODS].sort(), `${t.demandClass} carries all six scores`);
     if (t.demandClass === "declining") { assert.equal(t.champion, "run_rate"); continue; }
+    if (t.demandClass === "dead") { assert.equal(t.champion, "zero"); continue; }
     const key = t.actualTotal > 0 ? t.wape : t.absError;
     const min = Math.min(...BASELINE_METHODS.map((k) => key[k]));
-    if (t.champion === "cf") assert.ok(t.wapeOnCfRows.cf < Math.min(...BASELINE_METHODS.map((k) => t.wapeOnCfRows[k])));
+    if (t.champion === "cf") assert.ok(t.wapeOnCfRows["cf"] < Math.min(...BASELINE_METHODS.map((k) => t.wapeOnCfRows[k])));
     else assert.equal(key[t.champion], min, `${t.demandClass} champion ${t.champion}`);
   }
+});
+
+test("S-8: declining and dead have their own champion rows", () => {
+  const { table } = selectChampions(mkSeries(), cf, th);
+  assert.equal(table.find((t) => t.demandClass === "declining").champion, "run_rate");
+  assert.equal(table.find((t) => t.demandClass === "dead").champion, "zero");
 });
 
 test("S-8: champions.json and docs/t2-champion-table.md were written by this selection and list all six scores per class", () => {

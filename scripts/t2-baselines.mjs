@@ -151,8 +151,17 @@ export function selectChampions(series, cfMap, th, opts = {}) {
     const byUom = Object.fromEntries(uoms.map((u) => [u, Object.fromEntries(BASELINE_METHODS.map((k) => [k, round(wape(rs.filter((r) => r.uom === u), k))]))]));
     table.push({ demandClass: c, series: new Set(rs.map((r) => r.seriesId)).size, rows: rs.length, cfRows: cfRows.length, champion, lowestScorer: best, rule, actualTotal, wape: w, absError: absErr, wapeOnCfRows: wCommon, byUom, uomMix: uoms });
   }
-  const dead = rows.length - scored.length;
-  return { table, rows, deadRows: dead };
+  // Dead class: its own row. The champion is the fixed rule "zero" (forecast 0 plus planned needs, SOW B); the six candidates are
+  // scored for the record by total absolute error and WAPE (WAPE is undefined when nothing was consumed).
+  const dr = rows.filter((r) => r.demandClass === "dead");
+  if (dr.length) {
+    const cfD = dr.filter((r) => r.cf != null);
+    const w = {}, ae = {};
+    for (const k of METHODS) { const x = k === "cf" ? cfD : dr; w[k] = round(wape(x, k)); ae[k] = round(sum(x.map((r) => Math.abs(r[k] - r.actual))), 2); }
+    const zeroErr = round(sum(dr.map((r) => r.actual)), 2);
+    table.push({ demandClass: "dead", series: new Set(dr.map((r) => r.seriesId)).size, rows: dr.length, cfRows: cfD.length, champion: "zero", lowestScorer: null, rule: "dead series are forecast 0 plus planned needs (SOW B step 11); the six candidates are scored for the record", actualTotal: round(sum(dr.map((r) => r.actual)), 2), wape: w, absError: ae, zeroAbsError: zeroErr, wapeOnCfRows: Object.fromEntries(METHODS.map((k) => [k, null])), byUom: {}, uomMix: [...new Set(dr.map((r) => r.uom))].sort() });
+  }
+  return { table, rows, deadRows: dr.length };
 }
 
 function main() {

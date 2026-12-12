@@ -9,12 +9,14 @@ WAPE per candidate over all rolling rows of the class (cf: Jan-Mar 2025 rows onl
 | declining | 14 | 95 | **run_rate** | 1.1153 | 59.4911 | 29.8458 | 94.5950 | 1.0000 | 23.1020 | declining series always use run_rate (SOW B step 14); lowest scorer on Jan-Sep 2025 was naive |
 | intermittent | 6 | 81 | **run_rate** | n/a | n/a | n/a | n/a | n/a | n/a | no consumption in the class on Jan-Sep 2025, WAPE undefined: lowest total absolute error among seasonal_growth, run_rate, sba, naive, ma3 |
 | smooth | 84 | 1960 | **seasonal_growth** | 0.0750 | 0.1149 | 0.1903 | 0.2030 | 0.1883 | 0.1919 | lowest rolling 1-3-month-ahead WAPE on Jan-Sep 2025 among seasonal_growth, run_rate, sba, naive, ma3 |
+| dead | 4 | 24 | **zero** | n/a | n/a | n/a | n/a | n/a | n/a | dead series are forecast 0 plus planned needs (SOW B step 11); the six candidates are scored for the record |
 
-Classes with no consumption in the window (WAPE undefined, selected on total absolute error): intermittent.
+Classes with no consumption in the window (WAPE undefined, selected on total absolute error): intermittent, dead.
 
 | Class | cf | seasonal_growth | run_rate | sba | naive | ma3 |
 |---|---|---|---|---|---|---|
 | intermittent abs. error | 227.4 | 5905.81 | 4829 | 180130.44 | 5610 | 5205.04 |
+| dead abs. error | 0 | 157282.1 | 0 | 229150.54 | 0 | 0 |
 
 All six candidates scored on the same rows (the Jan-Mar 2025 rows cf covers):
 
@@ -23,6 +25,7 @@ All six candidates scored on the same rows (the Jan-Mar 2025 rows cf covers):
 | declining | 9 | 1.1153 | 1.0000 | 1.0000 | 61.2892 | 1.0000 | 1.0000 |
 | intermittent | 9 | n/a | n/a | n/a | n/a | n/a | n/a |
 | smooth | 252 | 0.0750 | 0.0686 | 0.1352 | 0.1495 | 0.1458 | 0.1419 |
+| dead | 0 | n/a | n/a | n/a | n/a | n/a | n/a |
 
 Baseline WAPE by unit of measure (the class table mixes units):
 
