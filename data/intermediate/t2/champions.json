@@ -1,0 +1,63 @@
+{
+  "simulated": true,
+  "selectionWindow": {
+    "from": "2025-01",
+    "to": "2025-09"
+  },
+  "note": "Champion per demand class chosen on Jan-Sep 2025 only (models fit on data to 2024-12, the plan12 cutoff). Oct-Dec 2025 is not used here. WAPE = sum|predicted - actual| / sum actual over all series-months of the class; series in EA, SET and L sit in one class, so the ratio mixes units and is a selection score only.",
+  "classCutoff": "2024-12",
+  "table": [
+    {
+      "demandClass": "declining",
+      "series": 3,
+      "champion": "run_rate",
+      "rule": "declining series always use run_rate (SOW B step 14)",
+      "wape": {
+        "cf": 1.0831,
+        "seasonal_growth": 1.4807,
+        "run_rate": 1,
+        "sba": 96.739
+      },
+      "uomMix": [
+        "EA"
+      ]
+    },
+    {
+      "demandClass": "intermittent",
+      "series": 3,
+      "champion": "seasonal_growth",
+      "rule": "lowest Jan-Sep 2025 WAPE among cf, seasonal_growth, run_rate, sba",
+      "wape": {
+        "cf": 1.3088,
+        "seasonal_growth": 1.2665,
+        "run_rate": 3.1025,
+        "sba": 78.4813
+      },
+      "uomMix": [
+        "EA"
+      ]
+    },
+    {
+      "demandClass": "smooth",
+      "series": 84,
+      "champion": "seasonal_growth",
+      "rule": "lowest Jan-Sep 2025 WAPE among cf, seasonal_growth, run_rate, sba",
+      "wape": {
+        "cf": 0.1483,
+        "seasonal_growth": 0.1376,
+        "run_rate": 0.1931,
+        "sba": 0.224
+      },
+      "uomMix": [
+        "EA",
+        "L",
+        "SET"
+      ]
+    }
+  ],
+  "cfEvalColumns": {
+    "id": "item_id",
+    "ds": "timestamp",
+    "mean": "predicted"
+  }
+}
