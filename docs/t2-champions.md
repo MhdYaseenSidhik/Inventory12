@@ -6,7 +6,7 @@ Run 2026-12-12 (UTC). Source: Neon neondb via Context Flow; training asset `6b1c
 
 | Experiment | Id | Horizon | Status read back | Best model | WAPE (Context Flow validation) |
 |---|---|---|---|---|---|
-| poc3 `t2-demand-poc3-20261212-1213` | `6b1ceca2d15d95afbf8a7ad2` | 3 | running (93%, diagnosing) at 06:54Z, leaderboard complete | Naive (WeightedEnsemble 4th) | 0.1201 |
+| poc3 `t2-demand-poc3-20261212-1213` | `6b1ceca2d15d95afbf8a7ad2` | 3 | succeeded (read back 06:55Z) | Naive (ETS 0.1339, Theta 0.1360; WeightedEnsemble 4th 0.1427) | 0.1201 |
 | plan12 `t2-demand-plan12-20261212-1213` | `6b1ceca8d15d95afbf8a7ad5` | 12 | succeeded | WeightedEnsemble | 0.0402 (ETS 0.0453, Theta 0.0655) |
 
 Covariates: material_type; known covariates shutdown_days, planned_maintenance_qty, season_index. The 10 dead series are left out (forecast 0 plus planned needs).
@@ -29,6 +29,9 @@ Caveats: smooth mixes units (EA, L, SET), so the ratio is a selection score only
 1. Training set: scripts/sql/t2_experiment_training_monthly.sql through a Context Flow sync (asset above); see docs/t2-working-notes.md.
 2. Context Flow auto_ml create_experiment on that asset: problemType time_series, targetColumn net_consumption, timestampColumn ds, itemIdColumn series_id, engine onprem, preset balanced, primaryMetric WAPE, predictionLength 3 (poc3) and 12 (plan12), covariateColumns [material_type, shutdown_days, planned_maintenance_qty, season_index], knownCovariateColumns [shutdown_days, planned_maintenance_qty, season_index].
 3. Download /api/v1/automl/experiments/6b1ceca8d15d95afbf8a7ad5/forecast-evaluation to data/intermediate/t2/plan12_forecast_evaluation.csv.
-4. node scripts/t2-baselines.mjs data/intermediate/t2/experiment_training_monthly.csv data/intermediate/t2/plan12_forecast_evaluation.csv
+4. Download /api/v1/automl/experiments/6b1ceca2d15d95afbf8a7ad2/forecast-evaluation to data/intermediate/t2/poc3_forecast_evaluation.csv.
+5. node scripts/t2-baselines.mjs data/intermediate/t2/experiment_training_monthly.csv data/intermediate/t2/plan12_forecast_evaluation.csv
 
-Left: poc3 holdout download once it succeeds, Oct-Dec accuracy, adjustment, intervals, future dataset and forecast, requirement forecast, published files.
+poc3 holdout downloaded to data/intermediate/t2/poc3_forecast_evaluation.csv (270 rows = 90 series x Oct-Dec 2025, sha256 420a4dd4...); it is not used for selection.
+
+Left: Oct-Dec accuracy, adjustment, intervals, future dataset and forecast, requirement forecast, published files.

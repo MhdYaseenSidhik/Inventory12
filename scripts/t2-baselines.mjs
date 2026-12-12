@@ -42,14 +42,17 @@ export function seasonalGrowth(hist, H) {
 }
 /** Syntetos-Boylan approximation of Croston, alpha 0.1. */
 export function sba(hist, H, alpha = 0.1) {
-  let z = null, p = null, q = 1;
+  /** @type {number} */ let z = 0;
+  /** @type {number} */ let p = 1;
+  let seen = false;
+  let q = 1;
   for (const v of hist) {
     if (v > 0) {
-      if (z === null) { z = v; p = q; } else { z = z + alpha * (v - z); p = p + alpha * (q - p); }
+      if (!seen) { z = v; p = q; seen = true; } else { z = z + alpha * (v - z); p = p + alpha * (q - p); }
       q = 1;
     } else q += 1;
   }
-  const f = z === null ? 0 : (1 - alpha / 2) * (z / p);
+  const f = !seen ? 0 : (1 - alpha / 2) * (z / p);
   return Array.from({ length: H }, () => f);
 }
 const BASE = { seasonal_growth: seasonalGrowth, run_rate: runRate, sba };
@@ -88,7 +91,9 @@ function main() {
     const series = s.months.map((m, i) => ({ month: m, qty: s.vals[i] }));
     const dcSel = classify(series, "2024-12", th).demandClass; // class known at the plan12 cutoff
     const dcPoc = classify(series, "2025-09", th).demandClass; // class known at the poc3 cutoff
-    for (const [window, cutoff, H] of [["selection", "2024-12", 12], ["poc", "2025-09", 3]]) {
+    /** @type {[string, string, number][]} */
+    const windows = [["selection", "2024-12", 12], ["poc", "2025-09", 3]];
+    for (const [window, cutoff, H] of windows) {
       const ci = s.months.indexOf(cutoff);
       const hist = s.vals.slice(0, ci + 1);
       const preds = Object.fromEntries(Object.entries(BASE).map(([k, f]) => [k, f(hist, H)]));
