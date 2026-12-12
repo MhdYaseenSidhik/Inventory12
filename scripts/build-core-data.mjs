@@ -157,6 +157,15 @@ write("config.json", {
     prMatchWindow: { days: 15, qtyPct: 20, status: A },
     ropReviewTolerancePct: { value: 10, status: A },
     mrpEligibleMonthsOf12: { value: 9, status: A },
+    // T2 demand classes (scripts/build-t2-training.mjs keeps the same values)
+    demandClass: {
+      deadMonthsWithoutConsumption: { value: 12, status: A },
+      newMonthsOfHistory: { value: 25, status: A },
+      decliningRatio: { value: 0.5, status: A },
+      adiCutoff: { value: 1.32, status: A },
+      cv2Cutoff: { value: 0.49, status: A },
+      forecastHorizonMonths: { value: [3, 6, 12], status: "SOW" },
+    },
   },
   unitsOfMeasure: { rule: "Quantities are reported in the material's base unit and never summed across units; INR values may be summed.", units: dims.unitsOfMeasure.map((u) => u.code) },
   disclaimer,

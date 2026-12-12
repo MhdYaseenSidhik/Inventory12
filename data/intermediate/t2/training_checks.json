@@ -1,0 +1,100 @@
+{
+  "simulated": true,
+  "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
+  "source": {
+    "integrationId": "6b1c57ecd15d95afbf8a7929",
+    "syncId": "fa4fc674-13b6-4f13-b819-870ad1840890",
+    "assetId": "6b1ce94baab5ca26541842dc",
+    "name": "t2-training-monthly-20261212-1157",
+    "sqlFile": "scripts/sql/t2_training_monthly.sql"
+  },
+  "rows": 4800,
+  "series": 100,
+  "months": 48,
+  "firstMonth": "2022-01",
+  "lastMonth": "2025-12",
+  "seriesByUom": {
+    "EA": 92,
+    "SET": 4,
+    "L": 4
+  },
+  "reconcile": {
+    "rawQuery": "SELECT to_char(date_trunc('month', mv.posting_date), 'YYYY-MM') AS m, sum(CASE WHEN movement_type = 261 THEN quantity WHEN 262 THEN -quantity END) over the UNION ALL of fact_material_movement_part_001..003 joined to dim_material (ZSPR, ZSPN), movement types 261/262, real plants (query_preview run 2026-12-12T06:27:55Z)",
+    "monthsChecked": 48,
+    "monthlyMismatches": 0,
+    "trainingGrandTotalMixedUom": 40357781,
+    "rawGrandTotal": 40357781,
+    "note": "Grand total mixes EA, L and SET and is used only as a reconciliation figure, never as a business quantity."
+  },
+  "backcastRowsInSource": 0,
+  "range": {
+    "firstMovementDate": "2022-01-01",
+    "lastMovementDate": "2025-12-31",
+    "lastCompleteMonth": "2025-12"
+  },
+  "covariates": {
+    "shutdownDaysTotal": 9300,
+    "plannedMaintenanceQtyTotalMixedUom": 65310,
+    "seasonIndexDefaultedTo1": 0,
+    "seasonIndexMin": 0.8473,
+    "seasonIndexMax": 1.2498,
+    "knownCovariates": [
+      "shutdown_days",
+      "planned_maintenance_qty",
+      "season_index"
+    ]
+  },
+  "fiscalYear": {
+    "calendar": "April-March",
+    "monthsPerFy": {
+      "FY2022": 3,
+      "FY2023": 12,
+      "FY2024": 12,
+      "FY2025": 12,
+      "FY2026": 9
+    },
+    "netConsumptionByFyAndUom": {
+      "FY2022|EA": 2159429,
+      "FY2023|EA": 9675405,
+      "FY2024|EA": 8968298,
+      "FY2025|EA": 9433736,
+      "FY2026|EA": 6512065,
+      "FY2022|SET": 96936,
+      "FY2023|SET": 435881,
+      "FY2024|SET": 471646,
+      "FY2025|SET": 494966,
+      "FY2026|SET": 297270,
+      "FY2022|L": 93474,
+      "FY2023|L": 435018,
+      "FY2024|L": 470515,
+      "FY2025|L": 500441,
+      "FY2026|L": 312701
+    }
+  },
+  "negativeMonths": 0,
+  "zeroMonths": 614,
+  "problems": [],
+  "demandClassCounts": {
+    "poc3": {
+      "cutoff": "2025-09",
+      "smooth": 78,
+      "dead": 10,
+      "declining": 8,
+      "intermittent": 4
+    },
+    "plan12": {
+      "cutoff": "2024-12",
+      "smooth": 84,
+      "dead": 10,
+      "intermittent": 3,
+      "declining": 3
+    },
+    "full": {
+      "cutoff": "2025-12",
+      "smooth": 62,
+      "declining": 25,
+      "dead": 10,
+      "intermittent": 3
+    }
+  }
+}
