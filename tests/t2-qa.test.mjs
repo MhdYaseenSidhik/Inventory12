@@ -28,7 +28,7 @@ test("manifest: schema v5, the four T2 files listed with the row counts of the f
   assert.equal(T.granularity, "month");
   assert.equal(T.preset, "balanced");
   assert.deepEqual(T.knownCovariateColumns, ["shutdown_days", "planned_maintenance_qty", "season_index"]);
-  assert.deepEqual(Object.keys(T.qualityGates).sort(), ["accuracyVs90", "adjustmentCoverage", "intervalPresence", "simulatedLabel"]);
+  assert.deepEqual(Object.keys(T.qualityGates).sort(), ["accuracyVs90", "adjustmentCoverage", "championSelection", "errorDrivers", "intervalPresence", "phaseOutClasses", "simulatedLabel"]);
   for (const g of Object.values(T.qualityGates)) {
     assert.equal(typeof g.met, "boolean");
     assert.ok(["met", "not met", "partial"].includes(g.status));
@@ -194,7 +194,10 @@ test("champions were chosen on Jan-Sep 2025 only: the champion is the lowest-WAP
   assert.deepEqual(h.selectionWindow, { from: "2025-01", to: "2025-09" });
   for (const c of h.champions) {
     if (c.demandClass === "declining") { assert.equal(c.method, "run_rate"); continue; }
-    const cands = ["seasonal_growth", "run_rate", "sba"];
+    if (c.demandClass === "dead") { assert.equal(c.method, "zero"); continue; } // dead: forecast 0 by rule
+    if (Object.values(c.wape).every((v) => v == null)) { assert.equal(c.method, "run_rate"); continue; } // undefined WAPE (no consumption in Jan-Sep 2025): lowest total absolute error, see docs/t2-champion-table.md
+    assert.deepEqual(Object.keys(c.wape).sort(), ["cf", "ma3", "naive", "run_rate", "sba", "seasonal_growth"]);
+    const cands = ["seasonal_growth", "run_rate", "sba", "naive", "ma3"]; // cf covers only Jan-Mar 2025 rows, so it is reported but not ranked here
     const best = cands.reduce((a, b) => (c.wape[b] < c.wape[a] ? b : a));
     assert.equal(c.method, best, `${c.demandClass} champion`);
   }

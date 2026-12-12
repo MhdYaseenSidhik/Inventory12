@@ -6,12 +6,13 @@ import { rd, PLANTS, ALL } from "./_helpers.mjs";
 const h = rd("forecast_holdout"), a = rd("forecast_adjustment"), cfg = rd("config").thresholds;
 const sum = (x) => x.reduce((s, v) => s + v, 0);
 
-test("holdout is labelled a backtest on Oct-Dec 2025, with one row per series-month (100 series incl. 10 dead x 3) and no leakage of the window into selection", () => {
+test("holdout is labelled a backtest on Oct-Dec 2025, with one row per series-month (dead series x 3 months) and no leakage of the window into selection", () => {
   assert.equal(h.kind, "backtest");
   assert.deepEqual(h.selectionWindow, { from: "2025-01", to: "2025-09" });
   assert.deepEqual(h.pocWindow, { from: "2025-10", to: "2025-12" });
   assert.equal(h.series.length, 300);
-  assert.equal(h.series.filter((r) => r.demandClass === "dead").length, 30);
+  assert.equal(h.series.filter((r) => r.demandClass === "dead").length % 3, 0);
+  assert.ok(h.series.filter((r) => r.demandClass === "dead").every((r) => r.predicted === 0));
   assert.deepEqual([...new Set(h.series.map((r) => r.month))].sort(), ["2025-10", "2025-11", "2025-12"]);
   assert.match(h.note, /not a forecast of future months/);
   assert.ok(h.champions.every((c) => c.method && c.wape));

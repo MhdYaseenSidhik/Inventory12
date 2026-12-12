@@ -146,9 +146,21 @@ const accAdj = (list) => ({ before: r(acc(list.map((a) => ({ actual: a.actual, p
 const adjByClass = [...grp((a) => a.demandClass, adjLive)].map(([demandClass, l]) => ({ demandClass, ...accAdj(l) }));
 const adjByPlant = [...PLANTS, ALL].map((plantId) => ({ plantId, ...accAdj(plantId === ALL ? adjLive : adjLive.filter((a) => a.plantId === plantId)) }));
 const adjByMonth = pocMonths.map((month) => ({ month, ...accAdj(adjLive.filter((a) => a.month === month)) }));
+const adjByUom = [...grp((a) => a.uom, adjLive)].map(([uom, l]) => ({ uom, ...accAdj(l) }));
+const adjByClassUom = [...grp((a) => `${a.demandClass}|${a.uom}`, adjLive)].map(([k, l]) => { const [demandClass, uom] = k.split("|"); return { demandClass, uom, ...accAdj(l) }; });
+const adjByPlantMonth = [...PLANTS, ALL].flatMap((plantId) => pocMonths.map((month) => ({ plantId, month, ...accAdj(adjLive.filter((a) => (plantId === ALL || a.plantId === plantId) && a.month === month)) })));
 const trig = adjLive.filter((a) => a.triggered);
 const adjSeries = new Set(trig.map((a) => a.seriesId));
 const adjOverall = accAdj(adjLive);
+// ---- series that cause the Oct-Dec 2025 error (absolute error of the champion forecast, before the adjustment)
+const errBySeries = [...grp((x) => x.seriesId, live)].map(([seriesId, l]) => { const a = adjLive.filter((x) => x.seriesId === seriesId); return { seriesId, uom: l[0].uom, demandClass: l[0].demandClass, method: l[0].method, actual: r(sum(l.map((x) => x.actual)), 1), predicted: r(sum(l.map((x) => x.predicted)), 1), absError: r(sum(l.map((x) => Math.abs(x.predicted - x.actual))), 1), absErrorAfterAdjustment: r(sum(a.map((x) => Math.abs(x.adjusted - x.actual))), 1) }; }).sort((x, y) => y.absError - x.absError);
+const totalAbsErr = sum(errBySeries.map((x) => x.absError));
+const errorDrivers = errBySeries.slice(0, 12).map((x) => ({ ...x, shareOfTotalError: r(x.absError / totalAbsErr, 4) }));
+const driverTop = errBySeries.slice(0, 8);
+const accWithout = (excl) => { const l = live.filter((x) => !excl.includes(x.seriesId)); return acc(l); };
+const accExclTop = { excludedSeries: driverTop.map((x) => x.seriesId), accuracy: r(accWithout(driverTop.map((x) => x.seriesId))) };
+// ---- class check at each cutoff for the two named phase-out materials, both plants
+const classCheck = ["HZL1000305", "HZL1000258"].flatMap((materialId) => PLANTS.map((plantId) => { const s = series.find((x) => x.materialId === materialId && x.plantId === plantId); if (!s) return { materialId, plantId, note: "series not in the training set" }; const ser = s.months.map((m, i) => ({ month: m, qty: s.vals[i] })); const at = (c) => { const k = classify(ser, c, th); return { demandClass: k.demandClass, reason: k.reason }; }; return { materialId, plantId, uom: s.uom, "2024-12": at("2024-12"), "2025-09": at("2025-09"), "2025-12": at("2025-12"), last6: s.vals.slice(-6) }; }));
 
 // ---- gates
 const gates = [];
@@ -188,7 +200,7 @@ const holdout = {
   experimentIds: EXP,
   selectionWindow: SEL, pocWindow: POC,
   champions: champ.table.map((t) => ({ demandClass: t.demandClass, method: t.champion, series: t.series, pocSeries: new Set(live.filter((x) => x.demandClass === t.demandClass).map((x) => x.seriesId)).size, wape: t.wape })),
-  accuracy: { definition: "1 - sum|predicted - actual| / sum actual over series-months; All Plants from summed totals", target: TARGET, overall: r(overall), overallEA: r(overallEA), total3Months: total3, byClass, byPlant, byMonth, byPlantMonth, byUom, byClassUom, intervalCoverage: r(cover), contextFlowPoc3Reference: { accuracy: r(cfRef), note: "Context Flow poc3 experiment mean forecast on the same Oct-Dec 2025 series-months (best model Naive). Reference only: the champion per class is chosen on Jan-Sep 2025, never on this window." } },
+  accuracy: { definition: "1 - sum|predicted - actual| / sum actual over series-months; All Plants from summed totals", target: TARGET, overall: r(overall), overallEA: r(overallEA), total3Months: total3, byClass, byPlant, byMonth, byPlantMonth, byUom, byClassUom, intervalCoverage: r(cover), errorDrivers, accuracyExcludingTopErrorSeries: accExclTop, classCheck, contextFlowPoc3Reference: { accuracy: r(cfRef), note: "Context Flow poc3 experiment mean forecast on the same Oct-Dec 2025 series-months (best model Naive). Reference only: the champion per class is chosen on Jan-Sep 2025, never on this window." } },
   gates,
   leaderboard,
   byPlantMonth: PLANTS.flatMap((plantId) => [...grp((x) => `${x.month}|${x.uom}`, live.filter((x) => x.plantId === plantId))].sort().map(([k, l]) => { const [month, uom] = k.split("|"); return { plantId, month, uom, actual: r(sum(l.map((x) => x.actual)), 3), predicted: r(sum(l.map((x) => x.predicted)), 3) }; })),
@@ -199,12 +211,12 @@ const adjustment = {
   source: { script: "scripts/t2-holdout.mjs", experiments: EXP },
   rule: `After each actual month, if |actual / forecast in force - 1| > ${ADJ_PCT * 100}%* (HZL to confirm), scale the series' remaining months by actual / forecast (clipped 0.5-2). Applied to the Oct-Dec 2025 backtest; the same rule is the monthly operating rule for 2026. Series with a forecast of 0 are not adjusted. deviationPct is against the forecast in force that month (month 1 = original); adjusted = forecast in force.`,
   thresholdPct: ADJ_PCT * 100,
-  accuracy: { before: adjOverall.before, after: adjOverall.after, byClass: adjByClass, byPlant: adjByPlant, byMonth: adjByMonth, triggeredSeriesMonths: trig.length, adjustedSeries: adjSeries.size },
+  accuracy: { before: adjOverall.before, after: adjOverall.after, byClass: adjByClass, byPlant: adjByPlant, byMonth: adjByMonth, byUom: adjByUom, byClassUom: adjByClassUom, byPlantMonth: adjByPlantMonth, triggeredSeriesMonths: trig.length, adjustedSeries: adjSeries.size },
   rows: adj.map(({ demandClass, ...x }) => x),
 };
 writeFileSync(`${OUT}/forecast_holdout.json`, JSON.stringify(holdout));
 writeFileSync(`${OUT}/forecast_adjustment.json`, JSON.stringify(adjustment));
-const summary = { generatedAt, selectionRatios: q, overall: r(overall), overallEA: r(overallEA), byClass, byPlant, byMonth, byUom, byClassUom, adj: adjustment.accuracy, gates, cover: r(cover), cfRef: r(cfRef), capped: live.filter((x) => x.capped).length, seriesLive: new Set(live.map((x) => x.seriesId)).size, classPoc: Object.fromEntries([...grp((x) => x.demandClass, rows)].map(([k, l]) => [k, new Set(l.map((x) => x.seriesId)).size])) };
+const summary = { generatedAt, errorDrivers, accExclTop, classCheck, adjByUom, adjByClassUom, adjByPlantMonth, selectionRatios: q, overall: r(overall), overallEA: r(overallEA), byClass, byPlant, byMonth, byUom, byClassUom, adj: adjustment.accuracy, gates, cover: r(cover), cfRef: r(cfRef), capped: live.filter((x) => x.capped).length, seriesLive: new Set(live.map((x) => x.seriesId)).size, classPoc: Object.fromEntries([...grp((x) => x.demandClass, rows)].map(([k, l]) => [k, new Set(l.map((x) => x.seriesId)).size])) };
 writeFileSync(`${T}/holdout_summary.json`, JSON.stringify(summary, null, 1) + "\n");
 console.log(JSON.stringify(summary, null, 1));
 
