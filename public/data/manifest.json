@@ -1,12 +1,12 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-12-12T07:04:29.945Z",
+  "generatedAt": "2026-12-12T07:12:52.161Z",
   "asOf": "2025-12-31",
   "simulated": true,
   "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
   "disclaimer": "Simulated POC figure. Not actual Vedanta or Hindustan Zinc performance and not a claim of realised savings.",
   "backcastIncluded": false,
-  "status": "T1 contract v5 data plus T2 step 3: Oct-Dec 2025 holdout scored, auto-adjustment and intervals published. forecast.json (2026) and requirement_forecast.json are still to come, so forecast.available is false.",
+  "status": "T1 contract v5 data plus T2: Oct-Dec 2025 holdout, auto-adjustment, 2026 forecast (3/6/12-month totals) and requirement forecast published with quality-gate flags. Accuracy is below the 90% target (verdict: not met).",
   "files": [
     {
       "name": "dims.json",
@@ -315,6 +315,34 @@
       "builtBy": "scripts/t2-holdout.mjs"
     },
     {
+      "name": "forecast.json",
+      "rows": 1200,
+      "generatedAt": "2026-12-12T07:12:52.161Z",
+      "simulated": true,
+      "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
+      "source": {
+        "script": "scripts/t2-forecast.mjs",
+        "integrationId": "6b1c57ecd15d95afbf8a7929",
+        "syncId": "8cca32d0-ba10-4d62-9942-d5e54a47452b",
+        "assetId": "6b1cf2f4d15d95afbf8a7b0d"
+      },
+      "builtBy": "scripts/t2-forecast.mjs"
+    },
+    {
+      "name": "requirement_forecast.json",
+      "rows": 300,
+      "generatedAt": "2026-12-12T07:12:52.161Z",
+      "simulated": true,
+      "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
+      "source": {
+        "script": "scripts/t2-forecast.mjs",
+        "integrationId": "6b1c57ecd15d95afbf8a7929",
+        "syncId": "8cca32d0-ba10-4d62-9942-d5e54a47452b",
+        "assetId": "6b1cf2f4d15d95afbf8a7b0d"
+      },
+      "builtBy": "scripts/t2-forecast.mjs"
+    },
+    {
       "name": "SCHEMA.md",
       "rows": null,
       "kind": "documentation",
@@ -338,7 +366,7 @@
       "planned_maintenance_qty",
       "season_index"
     ],
-    "futureAssetId": null,
+    "futureAssetId": "6b1cf2b5aab5ca26541842de",
     "bestModel": "poc3 Naive; plan12 WeightedEnsemble",
     "metric": {
       "name": "WAPE",
@@ -368,11 +396,46 @@
       "Class intermittent: accuracy is undefined because actual consumption Oct-Dec 2025 is 0 (1338 predicted).",
       "Overall Oct-Dec 2025 accuracy 80.4% is below the 90% SOW target."
     ],
-    "forecastAssetId": null,
-    "forecastFrom": null,
-    "forecastTo": null,
-    "available": false,
-    "reason": "The 2026 forecast is not run yet (T2 step 4); only the Oct-Dec 2025 backtest is published."
+    "forecastAssetId": "6b1cf2f4d15d95afbf8a7b0d",
+    "forecastFrom": "2026-01",
+    "forecastTo": "2026-12",
+    "available": true,
+    "reason": null,
+    "futureSyncId": "8cca32d0-ba10-4d62-9942-d5e54a47452b",
+    "qualityGates": {
+      "accuracyVs90": {
+        "target": 0.9,
+        "actual": 0.8044,
+        "afterAdjustment": 0.8884,
+        "met": false,
+        "status": "not met",
+        "detail": "Oct-Dec 2025 accuracy 80.44% (champions) vs 90% target; 88.84% after the >20%* auto-adjustment."
+      },
+      "adjustmentCoverage": {
+        "evaluatedSeriesMonths": 236,
+        "liveSeriesMonths": 270,
+        "triggeredSeriesMonths": 50,
+        "adjustedSeries": 18,
+        "coverage": 0.8741,
+        "met": false,
+        "status": "partial",
+        "detail": "236 of 270 live series-months could be checked against the 20%* rule; the rest have a forecast of 0 and cannot be scaled."
+      },
+      "intervalPresence": {
+        "rows": 1080,
+        "rowsWithInterval": 1080,
+        "coverageOnPoc": 0.8074,
+        "met": true,
+        "status": "met",
+        "detail": "Every live forecast row carries lower and upper (1080/1080); 80% target band covers 80.7% of Oct-Dec 2025 series-months."
+      },
+      "simulatedLabel": {
+        "label": "Simulated - demo data, not actual company performance and not a claim of realised savings.",
+        "met": true,
+        "status": "met",
+        "detail": "Every data file, the manifest and SCHEMA.md carry the simulated label; alert channels read 'Simulated - not connected'."
+      }
+    }
   },
   "fiscalYear": "April-March",
   "scope": {

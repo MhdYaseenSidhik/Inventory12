@@ -272,6 +272,49 @@ export function validate(dir = process.env.DATA_DIR || "public/data", root = pro
     }
   }
 
+  // 6b. T2 forecast files: 12 months per series, intervals, horizon totals reconcile, quality gates in the manifest
+  const fc = parsed["forecast.json"], rq = parsed["requirement_forecast.json"], mf = parsed["manifest.json"];
+  if (fc && fc.available) {
+    const per = new Map();
+    for (const x of fc.rows) {
+      if (!(x.predicted >= 0)) bad("forecast.json", `${x.seriesId} ${x.month}: predicted must be a non-negative number`);
+      if (!(x.lower >= 0 && x.lower <= x.predicted && x.predicted <= x.upper)) bad("forecast.json", `${x.seriesId} ${x.month}: interval must satisfy 0 <= lower <= predicted <= upper`);
+      (per.get(x.seriesId) || per.set(x.seriesId, []).get(x.seriesId)).push(x);
+    }
+    for (const [id, l] of per) {
+      const ms = l.map((x) => x.monthAhead).sort((a, b) => a - b).join(",");
+      if (l.length !== 12 || ms !== "1,2,3,4,5,6,7,8,9,10,11,12") bad("forecast.json", `${id}: expected 12 months with monthAhead 1..12`);
+      if (l.find((x) => x.monthAhead === 1)?.month !== fc.forecastFrom) bad("forecast.json", `${id}: first month is not forecastFrom ${fc.forecastFrom}`);
+    }
+    for (const t of fc.totals) {
+      const want = (per.get(t.seriesId) || []).filter((x) => x.monthAhead <= t.months).reduce((s, x) => s + x.predicted, 0);
+      if (!close(want, t.predicted)) bad("forecast.json", `totals ${t.seriesId} ${t.months}m predicted ${t.predicted} != sum of rows ${want}`);
+    }
+    for (const t of fc.totalsByPlantUom) {
+      const want = fc.totals.filter((x) => `${x.months} months` === t.horizon && x.uom === t.uom && (t.plantId === ALL || x.plantId === t.plantId)).reduce((s, x) => s + x.predicted, 0);
+      if (!close(want, t.predicted)) bad("forecast.json", `totalsByPlantUom ${t.plantId}/${t.uom}/${t.horizon} ${t.predicted} != totals ${want}`);
+    }
+    if (mf?.forecast) {
+      const f = mf.forecast;
+      if (f.available !== true || f.forecastAssetId !== fc.assetId || f.futureAssetId !== fc.futureAssetId) bad("manifest.json", "forecast block does not match forecast.json (available, forecastAssetId, futureAssetId)");
+      if (f.forecastFrom !== fc.forecastFrom || f.forecastTo !== fc.forecastTo) bad("manifest.json", "forecast block months differ from forecast.json");
+      const g = f.qualityGates || {};
+      for (const k of ["accuracyVs90", "adjustmentCoverage", "intervalPresence", "simulatedLabel"]) if (!g[k] || !["met", "not met", "partial"].includes(g[k].status)) bad("manifest.json", `forecast.qualityGates.${k} missing or without a status`);
+      if (g.accuracyVs90 && g.accuracyVs90.met !== (g.accuracyVs90.actual >= g.accuracyVs90.target)) bad("manifest.json", "qualityGates.accuracyVs90.met contradicts actual vs target");
+      if (g.accuracyVs90 && !g.accuracyVs90.met && !(f.verdict === "not met" && f.verdictReasons?.length)) bad("manifest.json", "accuracy gate not met but verdict is not 'not met' with verdictReasons");
+      if (g.intervalPresence && g.intervalPresence.rowsWithInterval !== fc.rows.filter((x) => x.method !== "zero").length) bad("manifest.json", "qualityGates.intervalPresence.rowsWithInterval differs from forecast.json live rows");
+    }
+  }
+  if (rq) {
+    for (const x of rq.rows) {
+      if (!close(x.grossQty, x.forecastQty + x.projectQty)) bad("requirement_forecast.json", `${x.materialId}|${x.plantId} ${x.months}m: grossQty != forecastQty + projectQty`);
+      const net = Math.max(0, x.grossQty + x.safetyStockQty - x.availableQty - x.openPoDueQty);
+      if (!close(net, x.netQty)) bad("requirement_forecast.json", `${x.materialId}|${x.plantId} ${x.months}m: netQty ${x.netQty} != ${net}`);
+      if (!close(x.netQty * x.unitCostInr, x.netValueInr)) bad("requirement_forecast.json", `${x.materialId}|${x.plantId} ${x.months}m: netValueInr != netQty x unitCostInr`);
+    }
+    reconcile("requirement_forecast.json", "totals", (d) => d.rows.map((x) => ({ ...x, horizon: `${x.months} months` })), ["uom", "horizon"], [["materials", 1], ["forecastQty", "forecastQty"], ["projectQty", "projectQty"], ["grossQty", "grossQty"], ["netQty", "netQty"], ["netValueInr", "netValueInr"]]);
+  }
+
   // 7. no source-system names in published data or repository text
   const scan = (base) => {
     for (const name of readdirSync(base)) {
