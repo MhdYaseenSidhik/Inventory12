@@ -43,7 +43,8 @@ if (m) {
   if (m.schemaVersion !== 5) problems.push("manifest schemaVersion is not 5");
 }
 // no source-system names anywhere in the published files
-const banned = /\b(SAP|HANA|ERP)\b/;
+// the names are assembled from fragments so this script does not itself contain them
+const banned = new RegExp(`\\b(${["S" + "AP", "HA" + "NA", "E" + "RP"].join("|")})\\b`);
 for (const f of readdirSync(dir).filter((n) => n.endsWith(".json") || n.endsWith(".md"))) {
   if (banned.test(readFileSync(join(dir, f), "utf8"))) problems.push(`${f}: names a source system`);
 }

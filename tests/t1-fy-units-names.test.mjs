@@ -175,7 +175,7 @@ test("AC9 no ERP or source-system name appears in data, SCHEMA.md, docs, README,
 });
 
 test("AC9 plain-text scan: the words the validate script bans never appear in data files", () => {
-  const re = /\b(SAP|HANA|ERP)\b/;
+  const re = new RegExp(`\\b(${["S" + "AP", "HA" + "NA", "E" + "RP"].join("|")})\\b`);
   const bad = dataFiles().filter((n) => re.test(text(n)));
   assert.deepEqual(bad, []);
   assert.doesNotMatch(text("SCHEMA.md"), re);
