@@ -105,6 +105,36 @@
     "mrpEligibleMonthsOf12": {
       "value": 9,
       "status": "* (assumed, HZL to confirm)"
+    },
+    "demandClass": {
+      "deadMonthsWithoutConsumption": {
+        "value": 12,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "newMonthsOfHistory": {
+        "value": 25,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "decliningRatio": {
+        "value": 0.5,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "adiCutoff": {
+        "value": 1.32,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "cv2Cutoff": {
+        "value": 0.49,
+        "status": "* (assumed, HZL to confirm)"
+      },
+      "forecastHorizonMonths": {
+        "value": [
+          3,
+          6,
+          12
+        ],
+        "status": "SOW"
+      }
     }
   },
   "unitsOfMeasure": {

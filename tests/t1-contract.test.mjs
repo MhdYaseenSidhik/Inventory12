@@ -31,7 +31,7 @@ test("AC2 manifest row counts equal the actual row counts of each file", () => {
     else if (e.name === "dims.json") {
       // dims has no rows array: its manifest count is the number of dimension entries across its lists
       n = ["plants", "materialGroups", "materialTypes", "unitsOfMeasure", "criticality", "movementClasses", "inventoryStatuses", "storageLocations"].reduce((a, k) => a + d[k].length, 0);
-    } else n = 1; // config.json: one document
+    } else n = Object.values(d).filter(Array.isArray).reduce((a, x) => a + x.length, 0) || 1; // files without a rows array (forecast_holdout): the validator's rule; config.json: one document
     if (n !== e.rows) bad.push(`${e.name}: manifest ${e.rows} != actual ${n}`);
   }
   assert.deepEqual(bad, []);

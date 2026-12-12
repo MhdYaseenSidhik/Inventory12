@@ -116,7 +116,8 @@ test("slice 5 files and the final manifest", () => {
     assert.equal(x.obsoleteSinceDate, r.obsoleteSinceDate ?? null);
   }
   const m = rd("manifest.json");
-  assert.equal(m.files.length, 20);
-  assert.equal(m.forecast, null);
+  assert.equal(m.files.length, 24);
+  assert.equal(m.forecast.available, true);
+  assert.deepEqual(Object.keys(m.forecast.experimentIds), ["poc3", "plan12"]);
   assert.ok(m.files.every((e) => e.simulated === true));
 });

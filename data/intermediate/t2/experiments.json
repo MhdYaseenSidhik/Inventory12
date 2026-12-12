@@ -1,0 +1,37 @@
+{
+ "runDate": "2026-12-12",
+ "source": "neon:neondb via Context Flow",
+ "trainingAssetId": "6b1ceb11aab5ca26541842dd",
+ "trainingFile": "t2-experiment-train-20261212-0634.csv",
+ "rows": 4320,
+ "series": 90,
+ "preset": "balanced",
+ "engine": "onprem",
+ "primaryMetric": "WAPE",
+ "targetTransform": "log1p",
+ "poc3": {
+  "id": "6b1ceca2d15d95afbf8a7ad2",
+  "name": "t2-demand-poc3-20261212-1213",
+  "predictionLength": 3,
+  "status": "succeeded",
+  "createdAt": "2026-12-12T06:41:38.244Z",
+  "bestModel": "Naive",
+  "wape": 0.120087,
+  "top3": [
+   "Naive 0.1201",
+   "ETS 0.1339",
+   "Theta 0.1360"
+  ],
+  "holdoutFile": "data/intermediate/t2/poc3_forecast_evaluation.csv",
+  "holdoutRows": 270
+ },
+ "plan12": {
+  "id": "6b1ceca8d15d95afbf8a7ad5",
+  "name": "t2-demand-plan12-20261212-1213",
+  "predictionLength": 12,
+  "status": "succeeded",
+  "bestModel": "WeightedEnsemble",
+  "wape": 0.040155,
+  "holdoutFile": "data/intermediate/t2/plan12_forecast_evaluation.csv"
+ }
+}

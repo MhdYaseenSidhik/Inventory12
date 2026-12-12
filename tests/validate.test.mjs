@@ -1,6 +1,6 @@
 // Proves the data validation gate fails when it should: each test copies public/data,
 // breaks one thing, and expects validate() to report it.
-import { test, before, after } from "node:test";
+import { test, before, after } from "./_runner.mjs";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
