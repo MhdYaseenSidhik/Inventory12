@@ -122,7 +122,7 @@ for (const m of months) {
       if (pub[code] != null) throw new Error(`ratio ${code} ${m}: components missing but published exists`);
       continue;
     }
-    const v = (sum[n] / sum[d]) * mult;
+    const v = (sum[n] / sum[d]) * Number(mult);
     if (pub[code] != null) maxRatioDev = Math.max(maxRatioDev, Math.abs(v - pub[code]) / Math.max(1e-9, Math.abs(pub[code])));
     rows.push({ month: m, plantId: "ALL_PLANTS", kpiCode: code, value: round(v, 4), scenario: scen[code], basis: "ratio_from_totals" });
   }
@@ -246,7 +246,7 @@ const entries = [
   ["kpis.json", rows.length, "kpis"], ["reorder.json", ro.length, "reorder"],
   ["plan_vs_actual.json", pv.length, "plan_vs_actual"], ["consumption_daily.json", dense.length, "consumption_daily"],
 ].map(([name, n, key]) => ({ name, rows: n, generatedAt: GENERATED_AT, source: { integrationId: INTEGRATION_ID, ...SYNCS[key], sql: SQL(SYNCS[key].sql) } }));
-entries[0].additionalSources = [{ name: "kpis.json consumptionByType", rows: consumptionByType.length, source: { integrationId: INTEGRATION_ID, ...SYNCS.kpi_consumption_by_type, sql: SQL("kpi_consumption_by_type") } }];
+/** @type {any} */ (entries[0]).additionalSources = [{ name: "kpis.json consumptionByType", rows: consumptionByType.length, source: { integrationId: INTEGRATION_ID, ...SYNCS.kpi_consumption_by_type, sql: SQL("kpi_consumption_by_type") } }];
 const keep = manifest.files.filter((f) => !entries.some((e) => e.name === f.name));
 manifest.files = [...keep, ...entries];
 manifest.generatedAt = GENERATED_AT;
