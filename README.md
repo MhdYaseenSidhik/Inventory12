@@ -61,7 +61,7 @@ Someone with a workflow-scoped credential has to move it:
 mkdir -p .github/workflows && git mv docs/ci/ci.yml .github/workflows/ci.yml
 ```
 
-Once moved, it runs on every pull request and on pushes to `main`: `npm ci`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate:data`. A failure in any step fails the check. Until then, run `npm run ci` locally before review.
+Once moved, it runs on every pull request and on pushes to `main`. Job `check` runs on Node 20 and 22: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run validate:data`, then `git diff --exit-code` (the build must not change tracked files). Job `container` builds the Dockerfile and probes `/data/manifest.json` on the running container. A failure in any step fails the check. Until then, run `npm run ci` locally before review.
 
 ## Configuration
 
