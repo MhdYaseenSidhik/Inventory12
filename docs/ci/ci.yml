@@ -9,25 +9,61 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request makes the older run obsolete.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    # The gates run on a clean runner with a clean install, on both the minimum
+    # supported Node (package.json engines) and the current LTS, so a pass does
+    # not depend on one developer's machine.
+    name: check (node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
           cache: npm
       - name: Install
         run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Type-check
-        run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
       - name: Test
         run: npm test
+      - name: Build
+        run: npm run build
       - name: Data validation
         run: npm run validate:data
+      - name: Working tree is unchanged by the build
+        # A build or validation step that rewrites tracked files means the
+        # committed output is stale.
+        run: git diff --exit-code
+
+  container:
+    # The Dockerfile cannot be built in the authoring workspace; CI is where it is proven.
+    name: container image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t inventory12:ci .
+      - name: Serve and probe
+        run: |
+          docker run -d --name inv -p 8080:8080 inventory12:ci
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:8080/data/manifest.json >/dev/null && exit 0
+            sleep 1
+          done
+          docker logs inv
+          exit 1
