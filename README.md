@@ -53,15 +53,24 @@ docker compose up --build   # same, in a container
 
 ## CI
 
-**CI is not yet active.** No automatic checks run on pull requests today. The workflow file is at `docs/ci/ci.yml`, not at `.github/workflows/ci.yml`, because the automation token lacks the `workflow` scope and GitHub refuses a push that adds files under `.github/workflows/`.
+The workflow is `docs/ci/ci.yml` (Node 20, `ubuntu-latest`, on every pull request and on pushes to `main`). Each step runs a real `package.json` script and a failure in any step fails the check:
 
-Someone with a workflow-scoped credential has to move it:
+| Step | Command |
+|---|---|
+| Install | `npm ci` |
+| Build | `npm run build` (validates the data, then copies `public/` to `dist/`) |
+| Type-check | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Test | `npm test` |
+| Data validation | `npm run validate:data` |
+
+`npm run ci` runs the same gates locally (lint, typecheck, test, build, validate:data); run it before opening a pull request.
+
+**CI is not yet active.** The workflow is not under `.github/workflows/`, because the automation token lacks the `workflow` scope: GitHub rejects a pushed branch that adds a workflow file ("refusing to allow an OAuth App to create or update workflow ... without `workflow` scope"), and the contents API answers 404. Someone with a workflow-scoped credential has to move it:
 
 ```bash
 mkdir -p .github/workflows && git mv docs/ci/ci.yml .github/workflows/ci.yml
 ```
-
-Once moved, it runs on every pull request and on pushes to `main`: `npm ci`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate:data`. A failure in any step fails the check. Until then, run `npm run ci` locally before review.
 
 ## Configuration
 
