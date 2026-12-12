@@ -38,8 +38,8 @@ test("AC6 FY boundaries: April starts a new FY, March ends it (budgets, seasonal
   const b = rd("budgets").rows;
   for (const [m, f, n] of [["2024-03", "FY2024", 12], ["2024-04", "FY2025", 1], ["2025-03", "FY2025", 12], ["2025-12", "FY2026", 9]]) {
     const r = b.find((x) => x.month === m);
-    assert.ok(r, m);
-    assert.deepEqual([r.fiscalYear, r.fyMonthNo], [f, n], m);
+    assert.ok(r, String(m));
+    assert.deepEqual([r.fiscalYear, r.fyMonthNo], [f, n], String(m));
   }
   const s = rd("seasonality");
   assert.ok(s.fyProfile.every((r) => r.fyMonthNo >= 1 && r.fyMonthNo <= 12));
@@ -154,9 +154,9 @@ test("AC5 flags: criticality, insurance spare, obsolete-since and storage locati
   assert.equal(rd("hzl_initiatives").rows.length, 6);
 });
 
-test("AC9 no ERP or source-system name appears in data, SCHEMA.md, docs, README, scripts or tests", () => {
+test("AC9 no source-system name appears in data, SCHEMA.md, docs, README, scripts or tests", () => {
   // names are assembled so this file does not contain them literally
-  const names = ["S" + "AP", "HA" + "NA", "E" + "RP", "S/4" + "HANA", "Ora" + "cle", "Max" + "imo", "Micro" + "soft Dynamics", "Net" + "Suite", "Infor" + " ", "Epi" + "cor", "J" + "DE", "Peoplesoft"];
+  const names = ["S" + "AP", "HA" + "NA", "E" + "RP", "S/4" + "HA" + "NA", "Ora" + "cle", "Max" + "imo", "Micro" + "soft Dynamics", "Net" + "Suite", "Infor" + " ", "Epi" + "cor", "J" + "DE", "Peoplesoft"];
   const re = new RegExp(`\\b(${names.map((n) => n.replace(/[/ ]/g, (c) => (c === "/" ? "\\/" : "\\s"))).join("|")})\\b`, "i");
   const roots = [DIR_(), "docs", "scripts", "tests", "README.md", "package.json", "Dockerfile", "docker-compose.yml", ".env.example"];
   const hits = [];
