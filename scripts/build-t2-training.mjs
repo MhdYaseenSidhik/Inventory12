@@ -47,6 +47,23 @@ export function classify(series, cutoff, th) {
   const last6 = vals.slice(-6).reduce((a, b) => a + b, 0);
   const prior6 = vals.slice(-18, -12).reduce((a, b) => a + b, 0);
   m.last6 = last6; m.prior6 = prior6;
+  // Phase-out check (S-7): the latest 1-3 months against the trailing-12-month average. Only for regular series
+  // (consumed in at least phaseOutMinActiveMonths of the 9 months before the latest 3): for an intermittent series
+  // a zero month is normal. All thresholds are assumed values, HZL to confirm.
+  const t12avg = last12 / 12;
+  const recent = Math.max(1, th.phaseOutRecentMonths?.value ?? 3);
+  const regular = vals.slice(-12, -recent).filter((v) => v > 0).length >= (th.phaseOutMinActiveMonths?.value ?? 6);
+  if (th.phaseOutRatio && regular) {
+    const mean = (k) => vals.slice(-k).reduce((a, b) => a + b, 0) / k;
+    const ks = Array.from({ length: recent }, (_, i) => i + 1);
+    m.t12Avg = round(t12avg, 2);
+    if (mean(recent) === 0) return { demandClass: "dead", reason: `no consumption in the latest ${recent} months to ${cutoff} after regular use (trailing-12 average ${round(t12avg, 0)})`, ...m };
+    const k = ks.find((j) => mean(j) <= th.phaseOutRatio.value * t12avg);
+    if (k) return { demandClass: "declining", reason: `phase-out: the latest ${k} month${k > 1 ? "s" : ""} average ${round(mean(k), 0)}, at most ${th.phaseOutRatio.value * 100}% of the trailing-12-month average ${round(t12avg, 0)}`, ...m };
+    if (th.sustainedDeclineRatio && mean(recent) <= th.sustainedDeclineRatio.value * t12avg) {
+      return { demandClass: "declining", reason: `sustained fall: the latest ${recent} months average ${round(mean(recent), 0)}, at most ${th.sustainedDeclineRatio.value * 100}% of the trailing-12-month average ${round(t12avg, 0)}`, ...m };
+    }
+  }
   if (prior6 > 0 && last6 < (th.decliningRatio.value) * prior6) {
     return { demandClass: "declining", reason: `last 6 months ${round(last6, 0)} is ${round((last6 / prior6) * 100, 1)}% of the same 6 months a year earlier (< ${th.decliningRatio.value * 100}%)`, ...m };
   }
@@ -71,6 +88,10 @@ export const DEMAND_THRESHOLDS = {
   deadMonthsWithoutConsumption: { value: 12, status: A },
   newMonthsOfHistory: { value: 25, status: A },
   decliningRatio: { value: 0.5, status: A },
+  phaseOutRatio: { value: 0.3, status: A }, // latest 1-3 months at or below this share of the trailing-12-month average = declining (dead when 0)
+  phaseOutRecentMonths: { value: 3, status: A },
+  phaseOutMinActiveMonths: { value: 6, status: A }, // regular series: consumed in at least this many of the 9 months before the latest 3
+  sustainedDeclineRatio: { value: 0.65, status: A }, // latest 3 months mean at or below this share of the trailing-12-month average = declining
   adiCutoff: { value: 1.32, status: A },
   cv2Cutoff: { value: 0.49, status: A },
   forecastHorizonMonths: { value: [3, 6, 12], status: "SOW" },
