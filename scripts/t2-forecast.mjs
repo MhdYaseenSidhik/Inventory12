@@ -7,7 +7,7 @@
 // Outputs: public/data/forecast.json, public/data/requirement_forecast.json, manifest.json (files + forecast block with quality gates).
 import { readFileSync, writeFileSync } from "node:fs";
 import { classify, parseCsv, DEMAND_THRESHOLDS } from "./build-t2-training.mjs";
-import { runRate, seasonalGrowth, sba } from "./t2-baselines.mjs";
+import { BASE } from "./t2-baselines.mjs";
 
 const T = "data/intermediate/t2";
 const OUT = "public/data";
@@ -40,7 +40,6 @@ const shut = JSON.parse(readFileSync(`${OUT}/shutdown_events.json`, "utf8")).row
 const cf = new Map(parseCsv(readFileSync(`${T}/cf_forecast_2026.csv`, "utf8")).map((x) => [`${x.series_id}|${x.ds.slice(0, 7)}`, Number(x.net_consumption_forecast)]));
 const holdout = JSON.parse(readFileSync(`${OUT}/forecast_holdout.json`, "utf8"));
 const adjustment = JSON.parse(readFileSync(`${OUT}/forecast_adjustment.json`, "utf8"));
-const BASE = { seasonal_growth: seasonalGrowth, run_rate: runRate, sba };
 const FALLBACK = "seasonal_growth"; // class with no champion (none occurs at the 2025-12 cutoff unless listed in the note)
 
 const bySeries = new Map();

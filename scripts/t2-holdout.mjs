@@ -6,7 +6,7 @@
 // Outputs: public/data/forecast_holdout.json, public/data/forecast_adjustment.json, data/intermediate/t2/holdout_summary.json
 import { readFileSync, writeFileSync } from "node:fs";
 import { classify, parseCsv, DEMAND_THRESHOLDS } from "./build-t2-training.mjs";
-import { runRate, seasonalGrowth, sba, readCfEval } from "./t2-baselines.mjs";
+import { BASE, readCfEval } from "./t2-baselines.mjs";
 
 const T = "data/intermediate/t2";
 const OUT = "public/data";
@@ -38,7 +38,6 @@ const method = Object.fromEntries(champ.table.map((t) => [t.demandClass, t.champ
 const mats = new Map(JSON.parse(readFileSync(`${OUT}/materials.json`, "utf8")).rows.map((m) => [`${m.materialId}|${m.plantId}`, m]));
 const cfSel = readCfEval(`${T}/plan12_forecast_evaluation.csv`).map;
 const cfPoc = readCfEval(`${T}/poc3_forecast_evaluation.csv`).map;
-const BASE = { seasonal_growth: seasonalGrowth, run_rate: runRate, sba };
 
 const bySeries = new Map();
 for (const x of train) {
