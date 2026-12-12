@@ -38,8 +38,8 @@ test("AC6 FY boundaries: April starts a new FY, March ends it (budgets, seasonal
   const b = rd("budgets").rows;
   for (const [m, f, n] of [["2024-03", "FY2024", 12], ["2024-04", "FY2025", 1], ["2025-03", "FY2025", 12], ["2025-12", "FY2026", 9]]) {
     const r = b.find((x) => x.month === m);
-    assert.ok(r, m);
-    assert.deepEqual([r.fiscalYear, r.fyMonthNo], [f, n], m);
+    assert.ok(r, String(m));
+    assert.deepEqual([r.fiscalYear, r.fyMonthNo], [f, n], String(m));
   }
   const s = rd("seasonality");
   assert.ok(s.fyProfile.every((r) => r.fyMonthNo >= 1 && r.fyMonthNo <= 12));
