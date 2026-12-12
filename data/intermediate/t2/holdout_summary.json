@@ -1,0 +1,244 @@
+{
+ "generatedAt": "2026-12-12T07:04:29.945Z",
+ "selectionRatios": {
+  "smooth": {
+   "p10": 0.6032758325839429,
+   "p90": 1.0981481261424713,
+   "n": 756,
+   "basis": "class"
+  },
+  "erratic": {
+   "p10": 0.5906213852832938,
+   "p90": 1.0980786410189378,
+   "n": 0,
+   "basis": "pooled all classes (fewer than 30 class ratios)"
+  },
+  "intermittent": {
+   "p10": 0.5906213852832938,
+   "p90": 1.0980786410189378,
+   "n": 3,
+   "basis": "pooled all classes (fewer than 30 class ratios)"
+  },
+  "lumpy": {
+   "p10": 0.5906213852832938,
+   "p90": 1.0980786410189378,
+   "n": 0,
+   "basis": "pooled all classes (fewer than 30 class ratios)"
+  },
+  "declining": {
+   "p10": 0.5906213852832938,
+   "p90": 1.0980786410189378,
+   "n": 0,
+   "basis": "pooled all classes (fewer than 30 class ratios)"
+  },
+  "new": {
+   "p10": 0.5906213852832938,
+   "p90": 1.0980786410189378,
+   "n": 0,
+   "basis": "pooled all classes (fewer than 30 class ratios)"
+  }
+ },
+ "overall": 0.8044,
+ "overallEA": 0.8383,
+ "byClass": [
+  {
+   "demandClass": "declining",
+   "series": 8,
+   "method": "run_rate",
+   "accuracy": 0,
+   "actual": 692,
+   "absError": 692
+  },
+  {
+   "demandClass": "intermittent",
+   "series": 4,
+   "method": "seasonal_growth",
+   "accuracy": null,
+   "actual": 0,
+   "absError": 1338
+  },
+  {
+   "demandClass": "smooth",
+   "series": 78,
+   "method": "seasonal_growth",
+   "accuracy": 0.8052,
+   "actual": 2214827,
+   "absError": 431367.28
+  }
+ ],
+ "byPlant": [
+  {
+   "plantId": "HZL_DEMO_01",
+   "accuracy": 0.8223,
+   "actual": 1111292,
+   "absError": 197450.945
+  },
+  {
+   "plantId": "HZL_DEMO_02",
+   "accuracy": 0.7863,
+   "actual": 1104227,
+   "absError": 235946.334
+  },
+  {
+   "plantId": "ALL_PLANTS",
+   "accuracy": 0.8044,
+   "actual": 2215519,
+   "absError": 433397.28
+  }
+ ],
+ "byMonth": [
+  {
+   "month": "2025-10",
+   "accuracy": 0.8122,
+   "actual": 754439,
+   "absError": 141673.677
+  },
+  {
+   "month": "2025-11",
+   "accuracy": 0.8065,
+   "actual": 718195,
+   "absError": 138969.17
+  },
+  {
+   "month": "2025-12",
+   "accuracy": 0.7944,
+   "actual": 742885,
+   "absError": 152754.433
+  }
+ ],
+ "byUom": [
+  {
+   "uom": "EA",
+   "series": 82,
+   "accuracy": 0.8383,
+   "actual": 2058842,
+   "absError": 332899.943
+  },
+  {
+   "uom": "SET",
+   "series": 4,
+   "accuracy": 0.5802,
+   "actual": 87858,
+   "absError": 36884.938
+  },
+  {
+   "uom": "L",
+   "series": 4,
+   "accuracy": 0.0757,
+   "actual": 68819,
+   "absError": 63612.399
+  }
+ ],
+ "byClassUom": [
+  {
+   "demandClass": "smooth",
+   "uom": "EA",
+   "accuracy": 0.8392,
+   "actual": 2058150,
+   "absError": 330869.943
+  },
+  {
+   "demandClass": "smooth",
+   "uom": "SET",
+   "accuracy": 0.5802,
+   "actual": 87858,
+   "absError": 36884.938
+  },
+  {
+   "demandClass": "smooth",
+   "uom": "L",
+   "accuracy": 0.0757,
+   "actual": 68819,
+   "absError": 63612.399
+  },
+  {
+   "demandClass": "declining",
+   "uom": "EA",
+   "accuracy": 0,
+   "actual": 692,
+   "absError": 692
+  },
+  {
+   "demandClass": "intermittent",
+   "uom": "EA",
+   "accuracy": null,
+   "actual": 0,
+   "absError": 1338
+  }
+ ],
+ "adj": {
+  "before": 0.8044,
+  "after": 0.8884,
+  "byClass": [
+   {
+    "demandClass": "smooth",
+    "before": 0.8052,
+    "after": 0.8893
+   },
+   {
+    "demandClass": "declining",
+    "before": 0,
+    "after": 0
+   },
+   {
+    "demandClass": "intermittent",
+    "before": null,
+    "after": null
+   }
+  ],
+  "byPlant": [
+   {
+    "plantId": "HZL_DEMO_01",
+    "before": 0.8223,
+    "after": 0.9047
+   },
+   {
+    "plantId": "HZL_DEMO_02",
+    "before": 0.7863,
+    "after": 0.8721
+   },
+   {
+    "plantId": "ALL_PLANTS",
+    "before": 0.8044,
+    "after": 0.8884
+   }
+  ],
+  "byMonth": [
+   {
+    "month": "2025-10",
+    "before": 0.8122,
+    "after": 0.8122
+   },
+   {
+    "month": "2025-11",
+    "before": 0.8065,
+    "after": 0.9108
+   },
+   {
+    "month": "2025-12",
+    "before": 0.7944,
+    "after": 0.9442
+   }
+  ],
+  "triggeredSeriesMonths": 50,
+  "adjustedSeries": 18
+ },
+ "gates": [
+  "Selection window 2025-01..2025-09: HZL1002214|HZL_DEMO_02 (intermittent, EA) champion predicted 19 vs actual 382 = 0.05x (outside 0.5x-2x).",
+  "Selection window 2025-01..2025-09: HZL1002945|HZL_DEMO_01 (intermittent, EA) champion predicted 180.5 vs actual 398 = 0.45x (outside 0.5x-2x).",
+  "Unit SET: Oct-Dec 2025 accuracy 58% (4 series) is below the 80%* floor; the smooth class mixes EA, SET and L.",
+  "Unit L: Oct-Dec 2025 accuracy 7.6% (4 series) is below the 80%* floor; the smooth class mixes EA, SET and L.",
+  "Class intermittent: accuracy is undefined because actual consumption Oct-Dec 2025 is 0 (1338 predicted).",
+  "Overall Oct-Dec 2025 accuracy 80.4% is below the 90% SOW target."
+ ],
+ "cover": 0.8074,
+ "cfRef": 0.8824,
+ "capped": 0,
+ "seriesLive": 90,
+ "classPoc": {
+  "smooth": 78,
+  "dead": 10,
+  "declining": 8,
+  "intermittent": 4
+ }
+}
