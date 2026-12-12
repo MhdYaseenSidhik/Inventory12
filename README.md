@@ -19,7 +19,7 @@ AI-based inventory control and management for stores and spares (material types 
 | `scripts/` | `validate-data.mjs`, `lint.mjs`, `build.mjs`, `serve.mjs`, `build-t1*-data.mjs` (data builders) |
 | `tests/` | Node test runner tests for the data files |
 | `Dockerfile`, `docker-compose.yml` | Static serving of the build output |
-| `.github/workflows/ci.yml` | CI workflow: install, build, type-check, lint, test, data validation on every pull request |
+| `docs/ci/ci.yml` | CI workflow (install, build, type-check, lint, test, data validation). **Not active yet:** it has to be moved to `.github/workflows/ci.yml` (see [CI](#ci)) |
 
 ## Commands (Node 20+)
 
@@ -53,7 +53,15 @@ docker compose up --build   # same, in a container
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: `npm ci`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate:data`. A failure in any step fails the check.
+**CI is not yet active.** No automatic checks run on pull requests today. The workflow file is at `docs/ci/ci.yml`, not at `.github/workflows/ci.yml`, because the automation token lacks the `workflow` scope and GitHub refuses a push that adds files under `.github/workflows/`.
+
+Someone with a workflow-scoped credential has to move it:
+
+```bash
+mkdir -p .github/workflows && git mv docs/ci/ci.yml .github/workflows/ci.yml
+```
+
+Once moved, it runs on every pull request and on pushes to `main`: `npm ci`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run validate:data`. A failure in any step fails the check. Until then, run `npm run ci` locally before review.
 
 ## Configuration
 
@@ -61,4 +69,4 @@ Environment variables only (see `.env.example`): `PORT` and `DATA_DIR`.
 
 ## Workflow
 
-One ticket, one branch (`feature/s-<n>-...`), one pull request into `main`. Run `npm run ci` before review; the same gates run on every pull request.
+One ticket, one branch (`feature/s-<n>-...`), one pull request into `main`. Run `npm run ci` before review; the same gates will run on every pull request once the CI workflow is moved into `.github/workflows/` (see [CI](#ci)).
